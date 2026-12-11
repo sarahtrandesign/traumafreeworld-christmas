@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A Christmas card from Trauma Free World</title>
+<meta name="description" content="An interactive digital Christmas card from Trauma Free World. Tap the card and its cover swings open on a top fold to reveal a thank-you message. Cream card with poinsettias, berries and evergreen sprigs on a deep green background with falling snow. Also called an e-card or holiday greeting.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&family=Playfair+Display:ital,wght@1,500&display=swap">
+<style>
+/* VOICE: warm and grateful, a card from friends
+   IDEA: the printed TFW card lying on a snowy evergreen table; tap and the cover swings up on its top fold
+   PICTURE: the card itself — front first, then the open spread with the message as live text
+   COLOUR and TYPE: the card's own palette — cream, evergreen, berry red, gold; Playfair italic and Barlow
+   LAYOUT: one centred object, a hint above, one button, the logo and site below */
+:root{--w:min(92vw,760px,calc((100svh - 170px)*.75));--cream:#f3e3c8;--green:#34554b;--deep:#22413a;--red:#e52c52;--gold:#c0934f;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100svh;font:16px/1.55 'Barlow',system-ui,sans-serif;color:#f7efe2;background-color:var(--deep);background-image:radial-gradient(ellipse at 50% 35%,#3c6a5e 0,transparent 70%);overflow-x:clip;display:flex;flex-direction:column;align-items:center}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.top{position:relative;z-index:2;text-align:center;padding:18px 16px 4px}
+.top p{margin:0;font-weight:600;font-size:15px;opacity:.92}
+.hint{display:inline-flex;align-items:center;gap:8px;margin-top:8px;padding:7px 16px;border-radius:999px;background:var(--cream);color:var(--green);font-weight:700;font-size:14px;transition:opacity .4s}
+.hint i{width:8px;height:8px;border-radius:50%;background:var(--red);animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.6);opacity:.4}}
+body.open .hint{opacity:0}
+</style>
+<canvas id="snow" aria-hidden="true"></canvas>
+<header class="top">
+  <p>A Christmas card from your friends at Trauma Free World</p>
+  <span class="hint"><i></i>Tap the card to open it</span>
+</header>
+
+<style>
+.stage{position:relative;z-index:1;width:var(--w);margin:10px auto 0;perspective:calc(var(--w)*3)}
+.card{position:relative;transition:padding-top 1.3s cubic-bezier(.6,.05,.2,1);transform-style:preserve-3d}
+body.open .card{padding-top:calc(var(--w)*2/3)}
+.inside{position:relative;border-radius:4px;overflow:hidden;min-height:calc(var(--w)*2/3);max-height:calc(var(--w)*2/3);background:var(--cream) url(inside-message.jpg) center/cover no-repeat;box-shadow:0 30px 60px -20px rgba(0,0,0,.6);transition:max-height 1.3s cubic-bezier(.6,.05,.2,1)}
+body.open .inside{max-height:1400px}
+.msg{padding:calc(var(--w)*.13) clamp(16px,calc(var(--w)*.13 - 20px),100px) calc(var(--w)*.2);color:#34554b;font-size:clamp(14px,calc(var(--w)*.021),16px);line-height:1.5;opacity:0;transition:opacity .6s .9s}
+body.open .msg{opacity:1}
+.note{background:rgba(248,239,222,.94);border-radius:18px;padding:clamp(18px,calc(var(--w)*.04),32px) clamp(18px,calc(var(--w)*.05),40px);box-shadow:0 0 0 1px rgba(52,85,75,.08),0 10px 30px -12px rgba(34,65,58,.25)}
+.msg p{margin:0 0 .9em;font-weight:500;text-wrap:pretty}
+.msg p:last-child{margin-bottom:0}
+.msg .lead{font-family:'Playfair Display',Georgia,serif;font-style:italic;font-weight:500;font-size:1.3em;line-height:1.25;color:#b3203e}
+.msg .sig{font-family:'Playfair Display',Georgia,serif;font-style:italic;font-weight:500;font-size:1.2em;line-height:1.25;color:#7a5720;margin:1.1em 0 0}
+.cover{position:absolute;left:0;right:0;top:0;height:calc(var(--w)*2/3);padding:0;border:0;background:none;cursor:pointer;transform-origin:50% 0;transform-style:preserve-3d;transition:transform 1.3s cubic-bezier(.6,.05,.2,1),top 1.3s cubic-bezier(.6,.05,.2,1);border-radius:4px}
+body.open .cover{top:calc(var(--w)*2/3);transform:rotateX(180deg)}
+.cover:focus-visible{outline:3px solid var(--cream);outline-offset:6px}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:4px;overflow:hidden;background:var(--cream) center/cover no-repeat}
+.front{background-image:url(front.jpg);box-shadow:0 30px 60px -20px rgba(0,0,0,.6)}
+.back{background-image:url(inside-top.jpg);transform:rotateX(180deg)}
+.front::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,rgba(20,35,30,.28));opacity:0;transition:opacity 1.3s}
+body.open .front::after{opacity:1}
+.cover:not([aria-expanded=true]) .front{animation:nudge 5s ease-in-out 2s infinite}
+@keyframes nudge{0%,88%,100%{transform:none}92%{transform:rotateX(-6deg)}96%{transform:rotateX(-2deg)}}
+</style>
+
+<main class="stage" id="stage">
+  <div class="card">
+    <div class="inside" id="inside">
+      <div class="msg"><div class="note">
+        <p class="lead">This Christmas, we’re especially grateful for you.</p>
+        <p>Whether you gave, encouraged our work, or led a training in your community, you helped more people learn how to bring safety, connection, and hope to those in their care.</p>
+        <p>Thank you for being part of Trauma Free World. We pray that you and those you love have a joyful Christmas and a new year filled with peace and hope.</p>
+        <p class="sig">With gratitude,<br>Your friends at Trauma Free World</p>
+      </div></div>
+    </div>
+    <button class="cover" id="cover" type="button" aria-expanded="false" aria-controls="inside" aria-label="Christmas card: Merry Christmas and Happy New Year. May this season hold moments of peace, meaningful connection, and hope for the year ahead. Tap to open.">
+      <span class="face front"></span>
+      <span class="face back"></span>
+    </button>
+  </div>
+</main>
+
+<style>
+.foot{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:14px;padding:18px 16px 32px}
+.btn{min-height:44px;padding:10px 24px;border-radius:999px;border:0;background:var(--red);color:#fff;font:700 15px 'Barlow',sans-serif;cursor:pointer}
+.btn:hover{background:#c91f43}
+.btn:focus-visible,.brand:focus-visible{outline:3px solid var(--cream);outline-offset:3px}
+.brand{display:flex;align-items:center;gap:14px;padding:8px 18px 8px 10px;border-radius:14px;background:var(--cream);color:var(--green);text-decoration:none;font-weight:600}
+.brand img{height:44px;width:auto;display:block}
+.brand:hover{background:#fff6e6}
+</style>
+<footer class="foot">
+  <button class="btn" id="toggle" type="button">Open the card</button>
+  <a class="brand" href="https://traumafreeworld.org"><img src="logo.png" alt="Trauma Free World" width="498" height="364"><span>traumafreeworld.org</span></a>
+</footer>
+
+<script>
+{
+  const body=document.body,cover=document.getElementById('cover'),toggle=document.getElementById('toggle');
+  const set=open=>{body.classList.toggle('open',open);cover.setAttribute('aria-expanded',String(open));cover.setAttribute('aria-label',open?'Christmas card, open. Tap to close.':'Christmas card: Merry Christmas and Happy New Year. Tap to open.');toggle.textContent=open?'Close the card':'Open the card'};
+  cover.addEventListener('click',()=>set(!body.classList.contains('open')));
+  toggle.addEventListener('click',()=>set(!body.classList.contains('open')));
+  if(location.hash==='#open')set(true);
+
+  const cv=document.getElementById('snow'),ctx=cv.getContext('2d');
+  const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let flakes=[],W=0,H=0;
+  const size=()=>{const d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0);
+    const n=Math.round(Math.min(120,W*H/9000));flakes=Array.from({length:n},()=>({x:Math.random()*W,y:Math.random()*H,r:1+Math.random()*2.6,v:.3+Math.random()*.8,p:Math.random()*6.28}))};
+  const draw=()=>{ctx.clearRect(0,0,W,H);ctx.fillStyle='rgba(247,239,226,.75)';
+    for(const f of flakes){ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,6.283);ctx.fill();
+      if(!still){f.y+=f.v;f.p+=.012;f.x+=Math.sin(f.p)*.35;if(f.y>H+4){f.y=-4;f.x=Math.random()*W}}}
+    if(!still)requestAnimationFrame(draw)};
+  addEventListener('resize',size);size();draw();
+}
+</script>
+</body>
+</html>
